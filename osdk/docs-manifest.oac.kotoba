@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-ibuki
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.ibukiorganismautonomy.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-ibuki")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 15447)
+    (:md/sha256 "947ce6449ec5cf78eb893901a79658f00a02f3cbc9d1af9cac883829268f35f0"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "OPERATIONS.md")
+    (:md/role :doc)
+    (:md/bytes 8208)
+    (:md/sha256 "aa284024048c7da2f12065c95b5d639cea16125fb0cb8e47a4c071f7cf185484"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 4844)
+    (:md/sha256 "d3fa3c273f9a2c6006eac4b6a6ddeadfe208ae3977a11fcd05fb26e71ce86896"))
+
+)

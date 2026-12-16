@@ -11,14 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace sealDatomEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    appendedAt: {
-      displayName: 'AppendedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    contentAddress: {
-      displayName: 'ContentAddress';
+    contentDigest: {
+      displayName: 'ContentDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -28,6 +28,12 @@ export namespace sealDatomEntry {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    datomType: {
+      displayName: 'DatomType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,23 +59,35 @@ export namespace sealDatomEntry {
       nullable: false;
       type: 'string';
     };
-    isSealed: {
-      displayName: 'IsSealed';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    payloadSizeBytes: {
+      displayName: 'PayloadSizeBytes';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sealed: {
+      displayName: 'Sealed';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    payloadDigest: {
-      displayName: 'PayloadDigest';
+    sealedAt: {
+      displayName: 'SealedAt';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    schemaKeyword: {
-      displayName: 'SchemaKeyword';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +104,16 @@ export namespace sealDatomEntry {
   };
 
   /**
-   * Marks a kotoba Datom log entry as sealed and immutable, preventing further mutation and enabling content-address verification.
+   * Seals a datom log entry into the append-only kotoba Datom log, making it immutable and content-addressed.
    */
   export interface Params {
-    readonly appendedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly contentAddress: ActionParam.PrimitiveType<'string'>;
+    readonly contentDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly datomType: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +123,15 @@ export namespace sealDatomEntry {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSealed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly payloadDigest: ActionParam.PrimitiveType<'string'>;
+    readonly payloadSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly schemaKeyword: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sealed?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly sealedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace sealDatomEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a kotoba Datom log entry as sealed and immutable, preventing further mutation and enabling content-address verification.
+     * Seals a datom log entry into the append-only kotoba Datom log, making it immutable and content-addressed.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: sealDatomEntry.Params,
@@ -132,30 +156,33 @@ export namespace sealDatomEntry {
 }
 
 /**
- * Marks a kotoba Datom log entry as sealed and immutable, preventing further mutation and enabling content-address verification.
+ * Seals a datom log entry into the append-only kotoba Datom log, making it immutable and content-addressed.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [appendedAt]
- * @param {ActionParam.PrimitiveType<"string">} contentAddress
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} contentDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} datomType
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isSealed]
- * @param {ActionParam.PrimitiveType<"string">} payloadDigest
- * @param {ActionParam.PrimitiveType<"string">} schemaKeyword
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [payloadSizeBytes]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [sealed]
+ * @param {ActionParam.PrimitiveType<"timestamp">} sealedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface sealDatomEntry extends ActionDefinition<sealDatomEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'sealDatomEntry';
-    description: 'Marks a kotoba Datom log entry as sealed and immutable, preventing further mutation and enabling content-address verification.';
-    displayName: 'Seal Datom Log Entry';
+    description: 'Seals a datom log entry into the append-only kotoba Datom log, making it immutable and content-addressed.';
+    displayName: 'Seal Datom Entry';
     modifiedEntities: {
       DatomLogEntry: {
         created: true;

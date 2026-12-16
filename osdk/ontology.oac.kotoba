@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-ibuki")
   (:iri-base "https://itonami.cloud/ns/ibuki-organism-autonomy#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :ibuki-organism-autonomy/HeartbeatCheckpoint
     (:extends [:kotoba/Resource])
-    (:implements [:ibuki-organism-autonomy/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :ibuki-organism-autonomy/entityId)
-    (:required [:ibuki-organism-autonomy/entityId :ibuki-organism-autonomy/cadenceIntervalMs :ibuki-organism-autonomy/lastBeatTimestamp :ibuki-organism-autonomy/consecutiveFailures :ibuki-organism-autonomy/isHealthy])
-    (:invariant "Every heartbeat checkpoint must be appended to the kotoba Datom log before the next beat is scheduled; no beat may proceed without a sealed")
-    (:meaning "Bounded autonomy substrate organ responsible for durable scheduling and state persistence"))
+    (:required [:ibuki-organism-autonomy/entityId :ibuki-organism-autonomy/organismId :ibuki-organism-autonomy/beatSequence :ibuki-organism-autonomy/emittedAt :ibuki-organism-autonomy/healthy :ibuki-organism-autonomy/latencyMs])
+    (:invariant "Every HeartbeatCheckpoint must have a monotonically increasing beatSequence and a non-null emittedAt timestamp.")
+    (:meaning "Organism liveness invariant"))
 
   (class :ibuki-organism-autonomy/DatomLogEntry
     (:extends [:kotoba/Resource])
-    (:implements [:ibuki-organism-autonomy/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :ibuki-organism-autonomy/entityId)
-    (:required [:ibuki-organism-autonomy/entityId :ibuki-organism-autonomy/contentAddress :ibuki-organism-autonomy/schemaKeyword :ibuki-organism-autonomy/payloadDigest :ibuki-organism-autonomy/appendedAt :ibuki-organism-autonomy/isSealed])
-    (:invariant "Datom entries are immutable once sealed; content-address verification must pass before any downstream consumer reads the entry.")
-    (:meaning "Append-only, content-addressed durable state log serving as the canonical substrate for all organism state"))
-
-  (class :ibuki-organism-autonomy/MemberEnvelope
-    (:extends [:kotoba/Resource])
-    (:implements [:ibuki-organism-autonomy/DomainGovernedArtifact])
-    (:primary-key :ibuki-organism-autonomy/entityId)
-    (:required [:ibuki-organism-autonomy/entityId :ibuki-organism-autonomy/memberId :ibuki-organism-autonomy/signatureHash :ibuki-organism-autonomy/charterVersion :ibuki-organism-autonomy/preparedAt :ibuki-organism-autonomy/isDispatched])
-    (:invariant "No envelope may be dispatched unless the member signature hash verifies against the charter version and the charter compliance rider is curr")
-    (:meaning "Charter-compliance gate that validates member signatures and permits outward communication"))
+    (:required [:ibuki-organism-autonomy/entityId :ibuki-organism-autonomy/contentDigest :ibuki-organism-autonomy/datomType :ibuki-organism-autonomy/sealedAt :ibuki-organism-autonomy/sealed :ibuki-organism-autonomy/payloadSizeBytes])
+    (:invariant "Once a DatomLogEntry is sealed (sealed=true), its contentDigest and payloadSizeBytes must never change.")
+    (:meaning "Append-only log invariant"))
 
   (class :ibuki-organism-autonomy/KaizenOutcome
     (:extends [:kotoba/Resource])
-    (:implements [:ibuki-organism-autonomy/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :ibuki-organism-autonomy/entityId)
-    (:required [:ibuki-organism-autonomy/entityId :ibuki-organism-autonomy/feedbackSource :ibuki-organism-autonomy/outcomeScore :ibuki-organism-autonomy/improvementDelta :ibuki-organism-autonomy/recordedAt :ibuki-organism-autonomy/isActionable])
-    (:invariant "Every Kaizen outcome must be linked to at least one ColonyHealthSignal; outcomes with actionable=true must produce a corrective delegation o")
-    (:meaning "Feedback subsystem that closes the improvement loop by recording outcomes and triggering corrective action"))
-
-  (class :ibuki-organism-autonomy/ColonyHealthSignal
-    (:extends [:kotoba/Resource])
-    (:implements [:ibuki-organism-autonomy/DomainGovernedArtifact])
-    (:primary-key :ibuki-organism-autonomy/entityId)
-    (:required [:ibuki-organism-autonomy/entityId :ibuki-organism-autonomy/signalType :ibuki-organism-autonomy/severity :ibuki-organism-autonomy/measuredAt :ibuki-organism-autonomy/isRecoverable])
-    (:invariant "Delegations must be scoped to a single kotoba schema keyword; cross-scope delegation without a charter amendment is forbidden.")
-    (:meaning "Governed boundary between organism members that enforces delegation scope and charter rules"))
+    (:required [:ibuki-organism-autonomy/entityId :ibuki-organism-autonomy/outcomeCategory :ibuki-organism-autonomy/deltaScore :ibuki-organism-autonomy/recordedAt :ibuki-organism-autonomy/verified :ibuki-organism-autonomy/feedbackLoopId])
+    (:invariant "A SymbioticDelegation with revoked=true must not have any associated MemberEnvelope with dispatched=true after the revocation timestamp.")
+    (:meaning "Symbiotic authority invariant"))
 
   (class :ibuki-organism-autonomy/SymbioticDelegation
     (:extends [:kotoba/Resource])
-    (:implements [:ibuki-organism-autonomy/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :ibuki-organism-autonomy/entityId)
-    (:required [:ibuki-organism-autonomy/entityId :ibuki-organism-autonomy/delegatorId :ibuki-organism-autonomy/delegateeId :ibuki-organism-autonomy/scopeKeyword :ibuki-organism-autonomy/grantedAt :ibuki-organism-autonomy/isActive])
+    (:required [:ibuki-organism-autonomy/entityId :ibuki-organism-autonomy/delegatorOrganismId :ibuki-organism-autonomy/delegateeOrganismId :ibuki-organism-autonomy/grantedAt :ibuki-organism-autonomy/revoked :ibuki-organism-autonomy/scopeDigest])
+    (:invariant "A KaizenOutcome with verified=true must reference a DatomLogEntry that is sealed and whose contentDigest matches the feedbackLoopId's origin")
+    (:meaning "Feedback loop integrity invariant"))
+
+  (class :ibuki-organism-autonomy/ColonyHealthSignal
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ibuki-organism-autonomy/entityId)
+    (:required [:ibuki-organism-autonomy/entityId :ibuki-organism-autonomy/colonyId :ibuki-organism-autonomy/healthScore :ibuki-organism-autonomy/assessedAt :ibuki-organism-autonomy/escalationRequired :ibuki-organism-autonomy/memberCount])
+    (:invariant "A MemberEnvelope may only be dispatched (dispatched=true) when egressPermitted=true and a valid memberSignature is present.")
+    (:meaning "Green-Cross egress invariant"))
+
+  (class :ibuki-organism-autonomy/MemberEnvelope
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :ibuki-organism-autonomy/entityId)
+    (:required [:ibuki-organism-autonomy/entityId :ibuki-organism-autonomy/memberSignature :ibuki-organism-autonomy/preparedAt :ibuki-organism-autonomy/dispatched :ibuki-organism-autonomy/payloadDigest])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record of a delegation from one organism member to another, governed by charter rules and tracked through the symbiosis subsystem."))
+    (:meaning "A member-signed outward envelope prepared by Ibuki for governed egress."))
 
-  (relation :ibuki-organism-autonomy/heartbeatCheckpointDatom
+  (relation :ibuki-organism-autonomy/heartbeatForColony
     (:from :ibuki-organism-autonomy/HeartbeatCheckpoint)
-    (:to :ibuki-organism-autonomy/DatomLogEntry)
+    (:to :ibuki-organism-autonomy/ColonyHealthSignal)
     (:foreign-key :ibuki-organism-autonomy/entityId))
 
-  (relation :ibuki-organism-autonomy/envelopeDatomRecord
-    (:from :ibuki-organism-autonomy/MemberEnvelope)
-    (:to :ibuki-organism-autonomy/DatomLogEntry)
-    (:foreign-key :ibuki-organism-autonomy/entityId))
-
-  (relation :ibuki-organism-autonomy/kaizenFeedbackOutcome
+  (relation :ibuki-organism-autonomy/kaizenOutcomeFromDatom
     (:from :ibuki-organism-autonomy/KaizenOutcome)
-    (:to :ibuki-organism-autonomy/ColonyHealthSignal)
+    (:to :ibuki-organism-autonomy/DatomLogEntry)
     (:foreign-key :ibuki-organism-autonomy/entityId))
 
-  (relation :ibuki-organism-autonomy/delegationHealthCheck
+  (relation :ibuki-organism-autonomy/delegationEnablesEnvelope
     (:from :ibuki-organism-autonomy/SymbioticDelegation)
-    (:to :ibuki-organism-autonomy/ColonyHealthSignal)
+    (:to :ibuki-organism-autonomy/MemberEnvelope)
     (:foreign-key :ibuki-organism-autonomy/entityId))
 
-  (relation :ibuki-organism-autonomy/checkpointDelegationTrigger
-    (:from :ibuki-organism-autonomy/HeartbeatCheckpoint)
+  (relation :ibuki-organism-autonomy/healthSignalTriggersEnvelope
+    (:from :ibuki-organism-autonomy/ColonyHealthSignal)
+    (:to :ibuki-organism-autonomy/MemberEnvelope)
+    (:foreign-key :ibuki-organism-autonomy/entityId))
+
+  (relation :ibuki-organism-autonomy/datomSealedByDelegation
+    (:from :ibuki-organism-autonomy/DatomLogEntry)
     (:to :ibuki-organism-autonomy/SymbioticDelegation)
     (:foreign-key :ibuki-organism-autonomy/entityId))
 
-  (action :ibuki-organism-autonomy/emit-heartbeat-checkpoint
-    (:target :ibuki-organism-autonomy/HeartbeatCheckpoint)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Records a new durable heartbeat checkpoint datom, advancing the scheduler state and resetting consecutive failure count on success."))
+  (cross-relation :ibuki-organism-autonomy/ibukiOrganismAutonomyToRepositoryAnchor
+    (:from :ibuki-organism-autonomy/HeartbeatCheckpoint)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :ibuki-organism-autonomy/repositoryAnchorId))
+
+  (cross-relation :ibuki-organism-autonomy/ibukiOrganismAutonomyToCanonicalParent
+    (:from :ibuki-organism-autonomy/HeartbeatCheckpoint)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :ibuki-organism-autonomy/canonicalTargetId))
 
   (action :ibuki-organism-autonomy/seal-datom-entry
     (:target :ibuki-organism-autonomy/DatomLogEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a kotoba Datom log entry as sealed and immutable, preventing further mutation and enabling content-address verification."))
+    (:meaning "Seals a datom log entry into the append-only kotoba Datom log, making it immutable and content-addressed."))
 
-  (action :ibuki-organism-autonomy/dispatch-member-envelope
-    (:target :ibuki-organism-autonomy/MemberEnvelope)
+  (action :ibuki-organism-autonomy/emit-heartbeat-checkpoint
+    (:target :ibuki-organism-autonomy/HeartbeatCheckpoint)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a member-signed envelope as dispatched outward after charter-compliance gate verification passes."))
+    (:meaning "Records a new heartbeat checkpoint for the organism's liveness cycle."))
 
   (action :ibuki-organism-autonomy/record-kaizen-outcome
     (:target :ibuki-organism-autonomy/KaizenOutcome)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Appends a new Kaizen feedback outcome to the improvement loop, computing the delta and determining actionability."))
+    (:meaning "Records a verified improvement outcome from the kaizen feedback loop."))
 
   (action :ibuki-organism-autonomy/revoke-symbiotic-delegation
     (:target :ibuki-organism-autonomy/SymbioticDelegation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Deactivates an active symbiotic delegation, revoking the delegatee's scoped authority and logging the revocation."))
+    (:meaning "Revokes an active symbiotic delegation, halting delegated authority."))
 
   (action :ibuki-organism-autonomy/escalate-colony-health
     (:target :ibuki-organism-autonomy/ColonyHealthSignal)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Escalates a colony health signal to critical severity when consecutive failures or unrecoverable conditions are detected."))
+    (:meaning "Flags a colony health signal for escalation when health score falls below threshold."))
+
+  (action :ibuki-organism-autonomy/dispatch-member-envelope
+    (:target :ibuki-organism-autonomy/MemberEnvelope)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Dispatches a prepared member-signed envelope for governed egress."))
 
 )

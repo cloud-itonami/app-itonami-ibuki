@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-ibuki under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,20 +128,24 @@ export const objHeartbeatCheckpoint = defineObject({
   apiName: "HeartbeatCheckpoint",
   displayName: "Heartbeat Checkpoint",
   pluralDisplayName: "Heartbeat Checkpoints",
-  description: "A durable checkpoint datom in the kotoba append-only log that records the state of a heartbeat cycle for the Ibuki substrate organ.",
+  description: "A durable heartbeat emission recording the organism's liveness state at a point in time.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    cadenceIntervalMs: int(),
-    lastBeatTimestamp: ts(),
-    consecutiveFailures: int(),
-    isHealthy: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    organismId: str(),
+    beatSequence: int(),
+    emittedAt: ts(),
+    healthy: bool(),
+    latencyMs: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -105,47 +153,26 @@ export const objHeartbeatCheckpoint = defineObject({
 
 export const objDatomLogEntry = defineObject({
   apiName: "DatomLogEntry",
-  displayName: "Kotoba Datom Log Entry",
-  pluralDisplayName: "Kotoba Datom Log Entrys",
-  description: "An append-only, content-addressed entry in the kotoba Datom log (ADR-2605312345) that serves as the canonical durable state substrate.",
+  displayName: "Datom Log Entry",
+  pluralDisplayName: "Datom Log Entrys",
+  description: "An append-only, content-addressed entry in the kotoba Datom log (ADR-2605312345).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    contentAddress: str(),
-    schemaKeyword: str(),
-    payloadDigest: str(),
-    appendedAt: ts(),
-    isSealed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMemberEnvelope = defineObject({
-  apiName: "MemberEnvelope",
-  displayName: "Member-Signed Envelope",
-  pluralDisplayName: "Member-Signed Envelopes",
-  description: "An outward-bound communication envelope prepared by Ibuki that carries a member signature and charter-compliance gate.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    memberId: str(),
-    signatureHash: str(),
-    charterVersion: str(),
-    preparedAt: ts(),
-    isDispatched: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    contentDigest: str(),
+    datomType: str(),
+    sealedAt: ts(),
+    sealed: bool(),
+    payloadSizeBytes: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -153,23 +180,53 @@ export const objMemberEnvelope = defineObject({
 
 export const objKaizenOutcome = defineObject({
   apiName: "KaizenOutcome",
-  displayName: "Kaizen Outcome Record",
-  pluralDisplayName: "Kaizen Outcome Records",
-  description: "A record of a Kaizen feedback outcome captured from the organism's improvement loop, closing the feedback gap in the autonomy substrate.",
+  displayName: "Kaizen Outcome",
+  pluralDisplayName: "Kaizen Outcomes",
+  description: "A recorded improvement outcome from the kaizen feedback loop, closing the organism's learning cycle.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    feedbackSource: str(),
-    outcomeScore: dbl(),
-    improvementDelta: dbl(),
+    outcomeCategory: str(),
+    deltaScore: dbl(),
     recordedAt: ts(),
-    isActionable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    verified: bool(),
+    feedbackLoopId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSymbioticDelegation = defineObject({
+  apiName: "SymbioticDelegation",
+  displayName: "Symbiotic Delegation",
+  pluralDisplayName: "Symbiotic Delegations",
+  description: "A governed delegation of authority between organisms, member-signed and charter-gated.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    delegatorOrganismId: str(),
+    delegateeOrganismId: str(),
+    grantedAt: ts(),
+    revoked: bool(),
+    scopeDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,213 +236,246 @@ export const objColonyHealthSignal = defineObject({
   apiName: "ColonyHealthSignal",
   displayName: "Colony Health Signal",
   pluralDisplayName: "Colony Health Signals",
-  description: "A health signal emitted by the colony monitoring subsystem, reflecting the vital signs of the Ibuki substrate organ within the broader organism.",
+  description: "An aggregated health signal for the colony, derived from heartbeat, metabolism, and perception methods.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    signalType: str(),
-    severity: int(),
-    measuredAt: ts(),
-    isRecoverable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    colonyId: str(),
+    healthScore: dbl(),
+    assessedAt: ts(),
+    escalationRequired: bool(),
+    memberCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSymbioticDelegation = defineObject({
-  apiName: "SymbioticDelegation",
-  displayName: "Symbiotic Delegation Record",
-  pluralDisplayName: "Symbiotic Delegation Records",
-  description: "A record of a delegation from one organism member to another, governed by charter rules and tracked through the symbiosis subsystem.",
+export const objMemberEnvelope = defineObject({
+  apiName: "MemberEnvelope",
+  displayName: "Member Envelope",
+  pluralDisplayName: "Member Envelopes",
+  description: "A member-signed outward envelope prepared by Ibuki for governed egress.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    delegatorId: str(),
-    delegateeId: str(),
-    scopeKeyword: str(),
-    grantedAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    memberSignature: str(),
+    preparedAt: ts(),
+    dispatched: bool(),
+    payloadDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkHeartbeatCheckpointDatom = defineLink({
-  apiName: "heartbeatCheckpointDatom",
+export const linkHeartbeatForColony = defineLink({
+  apiName: "heartbeatForColony",
   one: {
     object: objHeartbeatCheckpoint,
     metadata: {
-      apiName: "checkpointDatoms",
-      displayName: "checkpointDatoms",
-      pluralDisplayName: "checkpointDatoms",
+      apiName: "colonyHealthSignals",
+      displayName: "colonyHealthSignals",
+      pluralDisplayName: "colonyHealthSignals",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDatomLogEntry,
+    object: objColonyHealthSignal,
     metadata: {
-      apiName: "checkpoint",
-      displayName: "checkpoint",
-      pluralDisplayName: "checkpoint",
+      apiName: "heartbeatCheckpoints",
+      displayName: "heartbeatCheckpoints",
+      pluralDisplayName: "heartbeatCheckpoints",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkEnvelopeDatomRecord = defineLink({
-  apiName: "envelopeDatomRecord",
-  one: {
-    object: objMemberEnvelope,
-    metadata: {
-      apiName: "envelopeDatoms",
-      displayName: "envelopeDatoms",
-      pluralDisplayName: "envelopeDatoms",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objDatomLogEntry,
-    metadata: {
-      apiName: "envelope",
-      displayName: "envelope",
-      pluralDisplayName: "envelope",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkKaizenFeedbackOutcome = defineLink({
-  apiName: "kaizenFeedbackOutcome",
+export const linkKaizenOutcomeFromDatom = defineLink({
+  apiName: "kaizenOutcomeFromDatom",
   one: {
     object: objKaizenOutcome,
     metadata: {
-      apiName: "feedbackOutcomes",
-      displayName: "feedbackOutcomes",
-      pluralDisplayName: "feedbackOutcomes",
+      apiName: "datomLogEntries",
+      displayName: "datomLogEntries",
+      pluralDisplayName: "datomLogEntries",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objColonyHealthSignal,
+    object: objDatomLogEntry,
     metadata: {
-      apiName: "healthSignal",
-      displayName: "healthSignal",
-      pluralDisplayName: "healthSignal",
+      apiName: "kaizenOutcomes",
+      displayName: "kaizenOutcomes",
+      pluralDisplayName: "kaizenOutcomes",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDelegationHealthCheck = defineLink({
-  apiName: "delegationHealthCheck",
+export const linkDelegationEnablesEnvelope = defineLink({
+  apiName: "delegationEnablesEnvelope",
   one: {
     object: objSymbioticDelegation,
     metadata: {
-      apiName: "delegationSignals",
-      displayName: "delegationSignals",
-      pluralDisplayName: "delegationSignals",
+      apiName: "memberEnvelopes",
+      displayName: "memberEnvelopes",
+      pluralDisplayName: "memberEnvelopes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objColonyHealthSignal,
+    object: objMemberEnvelope,
     metadata: {
-      apiName: "healthSignalRef4",
-      displayName: "healthSignalRef4",
-      pluralDisplayName: "healthSignalRef4",
+      apiName: "symbioticDelegations",
+      displayName: "symbioticDelegations",
+      pluralDisplayName: "symbioticDelegations",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCheckpointDelegationTrigger = defineLink({
-  apiName: "checkpointDelegationTrigger",
+export const linkHealthSignalTriggersEnvelope = defineLink({
+  apiName: "healthSignalTriggersEnvelope",
   one: {
+    object: objColonyHealthSignal,
+    metadata: {
+      apiName: "memberEnvelopes",
+      displayName: "memberEnvelopes",
+      pluralDisplayName: "memberEnvelopes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMemberEnvelope,
+    metadata: {
+      apiName: "colonyHealthSignals",
+      displayName: "colonyHealthSignals",
+      pluralDisplayName: "colonyHealthSignals",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDatomSealedByDelegation = defineLink({
+  apiName: "datomSealedByDelegation",
+  one: {
+    object: objDatomLogEntry,
+    metadata: {
+      apiName: "symbioticDelegations",
+      displayName: "symbioticDelegations",
+      pluralDisplayName: "symbioticDelegations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSymbioticDelegation,
+    metadata: {
+      apiName: "datomLogEntries",
+      displayName: "datomLogEntries",
+      pluralDisplayName: "datomLogEntries",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "ibukiOrganismAutonomyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "ibukiOrganismAutonomyGovernedRecords",
+      displayName: "ibukiOrganismAutonomyGovernedRecords",
+      pluralDisplayName: "ibukiOrganismAutonomyGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objHeartbeatCheckpoint,
     metadata: {
-      apiName: "checkpointDelegations",
-      displayName: "checkpointDelegations",
-      pluralDisplayName: "checkpointDelegations",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "ibukiOrganismAutonomyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "ibukiOrganismAutonomyDomainItems",
+      displayName: "ibukiOrganismAutonomyDomainItems",
+      pluralDisplayName: "ibukiOrganismAutonomyDomainItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSymbioticDelegation,
+    object: objHeartbeatCheckpoint,
     metadata: {
-      apiName: "checkpoint",
-      displayName: "checkpoint",
-      pluralDisplayName: "checkpoint",
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionSealDatomEntry = defineCreateObjectAction({
+  objectType: objDatomLogEntry,
+  apiName: "seal-datom-entry",
+  displayName: "Seal Datom Entry",
+  description: "Seals a datom log entry into the append-only kotoba Datom log, making it immutable and content-addressed.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    contentDigest: reqStr(),
+    datomType: reqStr(),
+    sealedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });
 
 export const actionEmitHeartbeatCheckpoint = defineCreateObjectAction({
   objectType: objHeartbeatCheckpoint,
   apiName: "emit-heartbeat-checkpoint",
   displayName: "Emit Heartbeat Checkpoint",
-  description: "Records a new durable heartbeat checkpoint datom, advancing the scheduler state and resetting consecutive failure count on success.",
+  description: "Records a new heartbeat checkpoint for the organism's liveness cycle.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    cadenceIntervalMs: reqInt(),
-    lastBeatTimestamp: reqTs(),
-    consecutiveFailures: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionSealDatomEntry = defineCreateObjectAction({
-  objectType: objDatomLogEntry,
-  apiName: "seal-datom-entry",
-  displayName: "Seal Datom Log Entry",
-  description: "Marks a kotoba Datom log entry as sealed and immutable, preventing further mutation and enabling content-address verification.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    contentAddress: reqStr(),
-    schemaKeyword: reqStr(),
-    payloadDigest: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDispatchMemberEnvelope = defineCreateObjectAction({
-  objectType: objMemberEnvelope,
-  apiName: "dispatch-member-envelope",
-  displayName: "Dispatch Member Envelope",
-  description: "Marks a member-signed envelope as dispatched outward after charter-compliance gate verification passes.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    memberId: reqStr(),
-    signatureHash: reqStr(),
-    charterVersion: reqStr(),
+    organismId: reqStr(),
+    beatSequence: reqInt(),
+    emittedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -398,13 +488,13 @@ export const actionRecordKaizenOutcome = defineCreateObjectAction({
   objectType: objKaizenOutcome,
   apiName: "record-kaizen-outcome",
   displayName: "Record Kaizen Outcome",
-  description: "Appends a new Kaizen feedback outcome to the improvement loop, computing the delta and determining actionability.",
+  description: "Records a verified improvement outcome from the kaizen feedback loop.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    feedbackSource: reqStr(),
-    outcomeScore: reqDbl(),
-    improvementDelta: reqDbl(),
+    outcomeCategory: reqStr(),
+    deltaScore: reqDbl(),
+    recordedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -417,13 +507,13 @@ export const actionRevokeSymbioticDelegation = defineCreateObjectAction({
   objectType: objSymbioticDelegation,
   apiName: "revoke-symbiotic-delegation",
   displayName: "Revoke Symbiotic Delegation",
-  description: "Deactivates an active symbiotic delegation, revoking the delegatee's scoped authority and logging the revocation.",
+  description: "Revokes an active symbiotic delegation, halting delegated authority.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    delegatorId: reqStr(),
-    delegateeId: reqStr(),
-    scopeKeyword: reqStr(),
+    delegatorOrganismId: reqStr(),
+    delegateeOrganismId: reqStr(),
+    grantedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -436,13 +526,32 @@ export const actionEscalateColonyHealth = defineCreateObjectAction({
   objectType: objColonyHealthSignal,
   apiName: "escalate-colony-health",
   displayName: "Escalate Colony Health",
-  description: "Escalates a colony health signal to critical severity when consecutive failures or unrecoverable conditions are detected.",
+  description: "Flags a colony health signal for escalation when health score falls below threshold.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    signalType: reqStr(),
-    severity: reqInt(),
-    measuredAt: reqTs(),
+    colonyId: reqStr(),
+    healthScore: reqDbl(),
+    assessedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDispatchMemberEnvelope = defineCreateObjectAction({
+  objectType: objMemberEnvelope,
+  apiName: "dispatch-member-envelope",
+  displayName: "Dispatch Member Envelope",
+  description: "Dispatches a prepared member-signed envelope for governed egress.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    memberSignature: reqStr(),
+    preparedAt: reqTs(),
+    dispatched: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

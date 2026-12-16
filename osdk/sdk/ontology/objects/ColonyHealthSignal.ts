@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KaizenOutcome } from './KaizenOutcome.js';
-import type { SymbioticDelegation } from './SymbioticDelegation.js';
+import type { HeartbeatCheckpoint } from './HeartbeatCheckpoint.js';
+import type { MemberEnvelope } from './MemberEnvelope.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +18,46 @@ import type {
 
 export namespace ColonyHealthSignal {
   export type PropertyKeys =
+    | 'assessedAt'
+    | 'canonicalTargetId'
+    | 'colonyId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'escalationRequired'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRecoverable'
-    | 'measuredAt'
-    | 'severity'
-    | 'signalType'
+    | 'healthScore'
+    | 'memberCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly healthSignal: $SingleLinkAccessor<KaizenOutcome>;
-    readonly healthSignalRef4: $SingleLinkAccessor<SymbioticDelegation>;
+    readonly heartbeatCheckpoints: $SingleLinkAccessor<HeartbeatCheckpoint>;
+    readonly memberEnvelopes: MemberEnvelope.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AssessedAt'
+     */
+    readonly assessedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ColonyId'
+     */
+    readonly colonyId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,6 +79,12 @@ export namespace ColonyHealthSignal {
     /**
      *   property status: active
      *
+     *   display name: 'EscalationRequired'
+     */
+    readonly escalationRequired: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -69,27 +97,27 @@ export namespace ColonyHealthSignal {
     /**
      *   property status: active
      *
-     *   display name: 'IsRecoverable'
+     *   display name: 'HealthScore'
      */
-    readonly isRecoverable: $PropType['boolean'] | undefined;
+    readonly healthScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeasuredAt'
+     *   display name: 'MemberCount'
      */
-    readonly measuredAt: $PropType['timestamp'] | undefined;
+    readonly memberCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Severity'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly severity: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignalType'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly signalType: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +160,7 @@ export interface ColonyHealthSignal extends $ObjectTypeDefinition {
     strictProps: ColonyHealthSignal.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ColonyHealthSignal';
-    description: 'A health signal emitted by the colony monitoring subsystem, reflecting the vital signs of the Ibuki substrate organ within the broader organism.';
+    description: 'An aggregated health signal for the colony, derived from heartbeat, metabolism, and perception methods.';
     displayName: 'Colony Health Signal';
     icon: {
       type: 'blueprint';
@@ -141,19 +169,37 @@ export interface ColonyHealthSignal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      healthSignal: $ObjectMetadata.Link<KaizenOutcome, false>;
-      healthSignalRef4: $ObjectMetadata.Link<SymbioticDelegation, false>;
+      heartbeatCheckpoints: $ObjectMetadata.Link<HeartbeatCheckpoint, false>;
+      memberEnvelopes: $ObjectMetadata.Link<MemberEnvelope, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AssessedAt'
+       */
+      assessedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ColonyId'
+       */
+      colonyId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,6 +221,12 @@ export interface ColonyHealthSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EscalationRequired'
+       */
+      escalationRequired: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -187,27 +239,27 @@ export interface ColonyHealthSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRecoverable'
+       *   display name: 'HealthScore'
        */
-      isRecoverable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      healthScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeasuredAt'
+       *   display name: 'MemberCount'
        */
-      measuredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      memberCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Severity'
+       *   display name: 'OntologyVerificationState'
        */
-      severity: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignalType'
+       *   display name: 'RepositoryAnchorId'
        */
-      signalType: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

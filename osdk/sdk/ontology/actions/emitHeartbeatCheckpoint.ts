@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace emitHeartbeatCheckpoint {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    cadenceIntervalMs: {
-      displayName: 'CadenceIntervalMs';
+    beatSequence: {
+      displayName: 'BeatSequence';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    consecutiveFailures: {
-      displayName: 'ConsecutiveFailures';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -34,6 +34,12 @@ export namespace emitHeartbeatCheckpoint {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    emittedAt: {
+      displayName: 'EmittedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     entityId: {
       displayName: 'EntityId';
@@ -53,17 +59,35 @@ export namespace emitHeartbeatCheckpoint {
       nullable: false;
       type: 'string';
     };
-    isHealthy: {
-      displayName: 'IsHealthy';
+    healthy: {
+      displayName: 'Healthy';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastBeatTimestamp: {
-      displayName: 'LastBeatTimestamp';
+    latencyMs: {
+      displayName: 'LatencyMs';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    organismId: {
+      displayName: 'OrganismId';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,16 +104,18 @@ export namespace emitHeartbeatCheckpoint {
   };
 
   /**
-   * Records a new durable heartbeat checkpoint datom, advancing the scheduler state and resetting consecutive failure count on success.
+   * Records a new heartbeat checkpoint for the organism's liveness cycle.
    */
   export interface Params {
-    readonly cadenceIntervalMs: ActionParam.PrimitiveType<'integer'>;
+    readonly beatSequence: ActionParam.PrimitiveType<'integer'>;
 
-    readonly consecutiveFailures: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly emittedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -97,9 +123,15 @@ export namespace emitHeartbeatCheckpoint {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isHealthy?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly healthy?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastBeatTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly latencyMs?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly organismId: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace emitHeartbeatCheckpoint {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a new durable heartbeat checkpoint datom, advancing the scheduler state and resetting consecutive failure count on success.
+     * Records a new heartbeat checkpoint for the organism's liveness cycle.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: emitHeartbeatCheckpoint.Params,
@@ -124,28 +156,32 @@ export namespace emitHeartbeatCheckpoint {
 }
 
 /**
- * Records a new durable heartbeat checkpoint datom, advancing the scheduler state and resetting consecutive failure count on success.
+ * Records a new heartbeat checkpoint for the organism's liveness cycle.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} cadenceIntervalMs
- * @param {ActionParam.PrimitiveType<"integer">} consecutiveFailures
+ * @param {ActionParam.PrimitiveType<"integer">} beatSequence
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"timestamp">} emittedAt
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isHealthy]
- * @param {ActionParam.PrimitiveType<"timestamp">} lastBeatTimestamp
+ * @param {ActionParam.PrimitiveType<"boolean">} [healthy]
+ * @param {ActionParam.PrimitiveType<"double">} [latencyMs]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} organismId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface emitHeartbeatCheckpoint extends ActionDefinition<emitHeartbeatCheckpoint.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'emitHeartbeatCheckpoint';
-    description: 'Records a new durable heartbeat checkpoint datom, advancing the scheduler state and resetting consecutive failure count on success.';
+    description: "Records a new heartbeat checkpoint for the organism's liveness cycle.";
     displayName: 'Emit Heartbeat Checkpoint';
     modifiedEntities: {
       HeartbeatCheckpoint: {

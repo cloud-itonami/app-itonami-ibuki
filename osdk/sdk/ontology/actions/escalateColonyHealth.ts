@@ -11,6 +11,24 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace escalateColonyHealth {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    assessedAt: {
+      displayName: 'AssessedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    colonyId: {
+      displayName: 'ColonyId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -29,6 +47,12 @@ export namespace escalateColonyHealth {
       nullable: false;
       type: 'string';
     };
+    escalationRequired: {
+      displayName: 'EscalationRequired';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -41,28 +65,28 @@ export namespace escalateColonyHealth {
       nullable: false;
       type: 'string';
     };
-    isRecoverable: {
-      displayName: 'IsRecoverable';
+    healthScore: {
+      displayName: 'HealthScore';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    memberCount: {
+      displayName: 'MemberCount';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    measuredAt: {
-      displayName: 'MeasuredAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    severity: {
-      displayName: 'Severity';
-      multiplicity: false;
-      nullable: false;
       type: 'integer';
     };
-    signalType: {
-      displayName: 'SignalType';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,26 +104,34 @@ export namespace escalateColonyHealth {
   };
 
   /**
-   * Escalates a colony health signal to critical severity when consecutive failures or unrecoverable conditions are detected.
+   * Flags a colony health signal for escalation when health score falls below threshold.
    */
   export interface Params {
+    readonly assessedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly colonyId: ActionParam.PrimitiveType<'string'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly escalationRequired?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRecoverable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly healthScore: ActionParam.PrimitiveType<'double'>;
 
-    readonly measuredAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly memberCount?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly severity: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly signalType: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace escalateColonyHealth {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Escalates a colony health signal to critical severity when consecutive failures or unrecoverable conditions are detected.
+     * Flags a colony health signal for escalation when health score falls below threshold.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: escalateColonyHealth.Params,
@@ -124,28 +156,32 @@ export namespace escalateColonyHealth {
 }
 
 /**
- * Escalates a colony health signal to critical severity when consecutive failures or unrecoverable conditions are detected.
+ * Flags a colony health signal for escalation when health score falls below threshold.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} assessedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} colonyId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"boolean">} [escalationRequired]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isRecoverable]
- * @param {ActionParam.PrimitiveType<"timestamp">} measuredAt
- * @param {ActionParam.PrimitiveType<"integer">} severity
- * @param {ActionParam.PrimitiveType<"string">} signalType
+ * @param {ActionParam.PrimitiveType<"double">} healthScore
+ * @param {ActionParam.PrimitiveType<"integer">} [memberCount]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface escalateColonyHealth extends ActionDefinition<escalateColonyHealth.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'escalateColonyHealth';
-    description: 'Escalates a colony health signal to critical severity when consecutive failures or unrecoverable conditions are detected.';
+    description: 'Flags a colony health signal for escalation when health score falls below threshold.';
     displayName: 'Escalate Colony Health';
     modifiedEntities: {
       ColonyHealthSignal: {

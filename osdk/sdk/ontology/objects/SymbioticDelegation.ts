@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ColonyHealthSignal } from './ColonyHealthSignal.js';
-import type { HeartbeatCheckpoint } from './HeartbeatCheckpoint.js';
+import type { MemberEnvelope } from './MemberEnvelope.js';
+import type { DatomLogEntry } from './DatomLogEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +18,34 @@ import type {
 
 export namespace SymbioticDelegation {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'delegateeId'
-    | 'delegatorId'
+    | 'delegateeOrganismId'
+    | 'delegatorOrganismId'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'grantedAt'
-    | 'isActive'
-    | 'scopeKeyword'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revoked'
+    | 'scopeDigest'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly checkpoint: $SingleLinkAccessor<HeartbeatCheckpoint>;
-    readonly delegationSignals: ColonyHealthSignal.ObjectSet;
+    readonly datomLogEntries: $SingleLinkAccessor<DatomLogEntry>;
+    readonly memberEnvelopes: MemberEnvelope.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,15 +55,15 @@ export namespace SymbioticDelegation {
     /**
      *   property status: active
      *
-     *   display name: 'DelegateeId'
+     *   display name: 'DelegateeOrganismId'
      */
-    readonly delegateeId: $PropType['string'] | undefined;
+    readonly delegateeOrganismId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DelegatorId'
+     *   display name: 'DelegatorOrganismId'
      */
-    readonly delegatorId: $PropType['string'] | undefined;
+    readonly delegatorOrganismId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +97,27 @@ export namespace SymbioticDelegation {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScopeKeyword'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly scopeKeyword: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Revoked'
+     */
+    readonly revoked: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScopeDigest'
+     */
+    readonly scopeDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +160,8 @@ export interface SymbioticDelegation extends $ObjectTypeDefinition {
     strictProps: SymbioticDelegation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SymbioticDelegation';
-    description: 'A record of a delegation from one organism member to another, governed by charter rules and tracked through the symbiosis subsystem.';
-    displayName: 'Symbiotic Delegation Record';
+    description: 'A governed delegation of authority between organisms, member-signed and charter-gated.';
+    displayName: 'Symbiotic Delegation';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,19 +169,25 @@ export interface SymbioticDelegation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      checkpoint: $ObjectMetadata.Link<HeartbeatCheckpoint, false>;
-      delegationSignals: $ObjectMetadata.Link<ColonyHealthSignal, true>;
+      datomLogEntries: $ObjectMetadata.Link<DatomLogEntry, false>;
+      memberEnvelopes: $ObjectMetadata.Link<MemberEnvelope, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,15 +197,15 @@ export interface SymbioticDelegation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DelegateeId'
+       *   display name: 'DelegateeOrganismId'
        */
-      delegateeId: $PropertyDef<'string', 'nullable', 'single'>;
+      delegateeOrganismId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DelegatorId'
+       *   display name: 'DelegatorOrganismId'
        */
-      delegatorId: $PropertyDef<'string', 'nullable', 'single'>;
+      delegatorOrganismId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +239,27 @@ export interface SymbioticDelegation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScopeKeyword'
+       *   display name: 'RepositoryAnchorId'
        */
-      scopeKeyword: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Revoked'
+       */
+      revoked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScopeDigest'
+       */
+      scopeDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
