@@ -14,9 +14,11 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   ColonyHealthSignal,
   DatomLogEntry,
+  RepositoryAnchor,
   HeartbeatCheckpoint,
   KaizenOutcome,
   MemberEnvelope,
+  SekaiShushuDomain,
   SymbioticDelegation,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

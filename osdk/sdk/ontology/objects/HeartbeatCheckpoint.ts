@@ -1,8 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DatomLogEntry } from './DatomLogEntry.js';
-import type { SymbioticDelegation } from './SymbioticDelegation.js';
+import type { ColonyHealthSignal } from './ColonyHealthSignal.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,36 +19,41 @@ import type {
 
 export namespace HeartbeatCheckpoint {
   export type PropertyKeys =
-    | 'cadenceIntervalMs'
-    | 'consecutiveFailures'
+    | 'beatSequence'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'emittedAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isHealthy'
-    | 'lastBeatTimestamp'
+    | 'healthy'
+    | 'latencyMs'
+    | 'ontologyVerificationState'
+    | 'organismId'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly checkpointDatoms: DatomLogEntry.ObjectSet;
-    readonly checkpointDelegations: SymbioticDelegation.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly colonyHealthSignals: ColonyHealthSignal.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CadenceIntervalMs'
+     *   display name: 'BeatSequence'
      */
-    readonly cadenceIntervalMs: $PropType['integer'] | undefined;
+    readonly beatSequence: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ConsecutiveFailures'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly consecutiveFailures: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,6 +66,12 @@ export namespace HeartbeatCheckpoint {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EmittedAt'
+     */
+    readonly emittedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -81,15 +93,33 @@ export namespace HeartbeatCheckpoint {
     /**
      *   property status: active
      *
-     *   display name: 'IsHealthy'
+     *   display name: 'Healthy'
      */
-    readonly isHealthy: $PropType['boolean'] | undefined;
+    readonly healthy: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastBeatTimestamp'
+     *   display name: 'LatencyMs'
      */
-    readonly lastBeatTimestamp: $PropType['timestamp'] | undefined;
+    readonly latencyMs: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OrganismId'
+     */
+    readonly organismId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +162,7 @@ export interface HeartbeatCheckpoint extends $ObjectTypeDefinition {
     strictProps: HeartbeatCheckpoint.StrictProps;
     requiredProps: 'entityId';
     apiName: 'HeartbeatCheckpoint';
-    description: 'A durable checkpoint datom in the kotoba append-only log that records the state of a heartbeat cycle for the Ibuki substrate organ.';
+    description: "A durable heartbeat emission recording the organism's liveness state at a point in time.";
     displayName: 'Heartbeat Checkpoint';
     icon: {
       type: 'blueprint';
@@ -141,14 +171,15 @@ export interface HeartbeatCheckpoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      checkpointDatoms: $ObjectMetadata.Link<DatomLogEntry, true>;
-      checkpointDelegations: $ObjectMetadata.Link<SymbioticDelegation, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      colonyHealthSignals: $ObjectMetadata.Link<ColonyHealthSignal, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,15 +188,15 @@ export interface HeartbeatCheckpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CadenceIntervalMs'
+       *   display name: 'BeatSequence'
        */
-      cadenceIntervalMs: $PropertyDef<'integer', 'nullable', 'single'>;
+      beatSequence: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ConsecutiveFailures'
+       *   display name: 'CanonicalTargetId'
        */
-      consecutiveFailures: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,6 +209,12 @@ export interface HeartbeatCheckpoint extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EmittedAt'
+       */
+      emittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,15 +236,33 @@ export interface HeartbeatCheckpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsHealthy'
+       *   display name: 'Healthy'
        */
-      isHealthy: $PropertyDef<'boolean', 'nullable', 'single'>;
+      healthy: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastBeatTimestamp'
+       *   display name: 'LatencyMs'
        */
-      lastBeatTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      latencyMs: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OrganismId'
+       */
+      organismId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

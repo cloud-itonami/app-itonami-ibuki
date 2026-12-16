@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { HeartbeatCheckpoint } from './HeartbeatCheckpoint.js';
-import type { MemberEnvelope } from './MemberEnvelope.js';
+import type { KaizenOutcome } from './KaizenOutcome.js';
+import type { SymbioticDelegation } from './SymbioticDelegation.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,43 +18,52 @@ import type {
 
 export namespace DatomLogEntry {
   export type PropertyKeys =
-    | 'appendedAt'
-    | 'contentAddress'
+    | 'canonicalTargetId'
+    | 'contentDigest'
     | 'createdAt'
+    | 'datomType'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSealed'
-    | 'payloadDigest'
-    | 'schemaKeyword'
+    | 'ontologyVerificationState'
+    | 'payloadSizeBytes'
+    | 'repositoryAnchorId'
+    | 'sealed'
+    | 'sealedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly checkpoint: $SingleLinkAccessor<HeartbeatCheckpoint>;
-    readonly envelope: $SingleLinkAccessor<MemberEnvelope>;
+    readonly kaizenOutcomes: $SingleLinkAccessor<KaizenOutcome>;
+    readonly symbioticDelegations: SymbioticDelegation.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AppendedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly appendedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ContentAddress'
+     *   display name: 'ContentDigest'
      */
-    readonly contentAddress: $PropType['string'] | undefined;
+    readonly contentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DatomType'
+     */
+    readonly datomType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +91,33 @@ export namespace DatomLogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsSealed'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSealed: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadDigest'
+     *   display name: 'PayloadSizeBytes'
      */
-    readonly payloadDigest: $PropType['string'] | undefined;
+    readonly payloadSizeBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SchemaKeyword'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly schemaKeyword: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Sealed'
+     */
+    readonly sealed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SealedAt'
+     */
+    readonly sealedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +160,8 @@ export interface DatomLogEntry extends $ObjectTypeDefinition {
     strictProps: DatomLogEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DatomLogEntry';
-    description: 'An append-only, content-addressed entry in the kotoba Datom log (ADR-2605312345) that serves as the canonical durable state substrate.';
-    displayName: 'Kotoba Datom Log Entry';
+    description: 'An append-only, content-addressed entry in the kotoba Datom log (ADR-2605312345).';
+    displayName: 'Datom Log Entry';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,14 +169,14 @@ export interface DatomLogEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      checkpoint: $ObjectMetadata.Link<HeartbeatCheckpoint, false>;
-      envelope: $ObjectMetadata.Link<MemberEnvelope, false>;
+      kaizenOutcomes: $ObjectMetadata.Link<KaizenOutcome, false>;
+      symbioticDelegations: $ObjectMetadata.Link<SymbioticDelegation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,21 +185,27 @@ export interface DatomLogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AppendedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      appendedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContentAddress'
+       *   display name: 'ContentDigest'
        */
-      contentAddress: $PropertyDef<'string', 'nullable', 'single'>;
+      contentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DatomType'
+       */
+      datomType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +233,33 @@ export interface DatomLogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSealed'
+       *   display name: 'OntologyVerificationState'
        */
-      isSealed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadDigest'
+       *   display name: 'PayloadSizeBytes'
        */
-      payloadDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      payloadSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SchemaKeyword'
+       *   display name: 'RepositoryAnchorId'
        */
-      schemaKeyword: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Sealed'
+       */
+      sealed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SealedAt'
+       */
+      sealedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

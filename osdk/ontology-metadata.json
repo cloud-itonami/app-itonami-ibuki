@@ -2,7 +2,7 @@
   "actionTypes": {
     "dispatch-member-envelope": {
       "apiName": "dispatch-member-envelope",
-      "description": "Marks a member-signed envelope as dispatched outward after charter-compliance gate verification passes.",
+      "description": "Dispatches a prepared member-signed envelope for governed egress.",
       "displayName": "Dispatch Member Envelope",
       "operations": [
         {
@@ -11,13 +11,13 @@
         }
       ],
       "parameters": {
-        "charterVersion": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CharterVersion",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -26,6 +26,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "dispatched": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Dispatched",
           "required": true,
           "typeClasses": []
         },
@@ -109,22 +118,31 @@
             }
           }
         },
-        "isDispatched": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsDispatched",
-          "required": false,
-          "typeClasses": []
-        },
-        "memberId": {
+        "memberSignature": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MemberId",
+          "displayName": "MemberSignature",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "payloadDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PayloadDigest",
+          "required": false,
           "typeClasses": []
         },
         "preparedAt": {
@@ -133,16 +151,16 @@
           },
           "description": "",
           "displayName": "PreparedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "signatureHash": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SignatureHash",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +187,7 @@
     },
     "emit-heartbeat-checkpoint": {
       "apiName": "emit-heartbeat-checkpoint",
-      "description": "Records a new durable heartbeat checkpoint datom, advancing the scheduler state and resetting consecutive failure count on success.",
+      "description": "Records a new heartbeat checkpoint for the organism's liveness cycle.",
       "displayName": "Emit Heartbeat Checkpoint",
       "operations": [
         {
@@ -178,22 +196,22 @@
         }
       ],
       "parameters": {
-        "cadenceIntervalMs": {
+        "beatSequence": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "CadenceIntervalMs",
+          "displayName": "BeatSequence",
           "required": true,
           "typeClasses": []
         },
-        "consecutiveFailures": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ConsecutiveFailures",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -211,6 +229,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "emittedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EmittedAt",
           "required": true,
           "typeClasses": []
         },
@@ -285,22 +312,49 @@
             }
           }
         },
-        "isHealthy": {
+        "healthy": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsHealthy",
+          "displayName": "Healthy",
           "required": false,
           "typeClasses": []
         },
-        "lastBeatTimestamp": {
+        "latencyMs": {
           "dataType": {
-            "type": "timestamp"
+            "type": "double"
           },
           "description": "",
-          "displayName": "LastBeatTimestamp",
+          "displayName": "LatencyMs",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "organismId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OrganismId",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -327,7 +381,7 @@
     },
     "escalate-colony-health": {
       "apiName": "escalate-colony-health",
-      "description": "Escalates a colony health signal to critical severity when consecutive failures or unrecoverable conditions are detected.",
+      "description": "Flags a colony health signal for escalation when health score falls below threshold.",
       "displayName": "Escalate Colony Health",
       "operations": [
         {
@@ -336,6 +390,33 @@
         }
       ],
       "parameters": {
+        "assessedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "AssessedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "colonyId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ColonyId",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -361,6 +442,15 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
+          "typeClasses": []
+        },
+        "escalationRequired": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EscalationRequired",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -425,40 +515,40 @@
             }
           }
         },
-        "isRecoverable": {
+        "healthScore": {
           "dataType": {
-            "type": "boolean"
+            "type": "double"
           },
           "description": "",
-          "displayName": "IsRecoverable",
-          "required": false,
-          "typeClasses": []
-        },
-        "measuredAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "MeasuredAt",
+          "displayName": "HealthScore",
           "required": true,
           "typeClasses": []
         },
-        "severity": {
+        "memberCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "Severity",
-          "required": true,
+          "displayName": "MemberCount",
+          "required": false,
           "typeClasses": []
         },
-        "signalType": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SignalType",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -485,7 +575,7 @@
     },
     "record-kaizen-outcome": {
       "apiName": "record-kaizen-outcome",
-      "description": "Appends a new Kaizen feedback outcome to the improvement loop, computing the delta and determining actionability.",
+      "description": "Records a verified improvement outcome from the kaizen feedback loop.",
       "displayName": "Record Kaizen Outcome",
       "operations": [
         {
@@ -494,12 +584,30 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "deltaScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "DeltaScore",
           "required": true,
           "typeClasses": []
         },
@@ -548,13 +656,13 @@
             }
           }
         },
-        "feedbackSource": {
+        "feedbackLoopId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "FeedbackSource",
-          "required": true,
+          "displayName": "FeedbackLoopId",
+          "required": false,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -592,30 +700,21 @@
             }
           }
         },
-        "improvementDelta": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ImprovementDelta",
-          "required": true,
-          "typeClasses": []
-        },
-        "isActionable": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActionable",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "outcomeScore": {
+        "outcomeCategory": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "OutcomeScore",
+          "displayName": "OutcomeCategory",
           "required": true,
           "typeClasses": []
         },
@@ -625,6 +724,15 @@
           },
           "description": "",
           "displayName": "RecordedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -645,6 +753,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "verified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Verified",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.record-kaizen-outcome",
@@ -652,7 +769,7 @@
     },
     "revoke-symbiotic-delegation": {
       "apiName": "revoke-symbiotic-delegation",
-      "description": "Deactivates an active symbiotic delegation, revoking the delegatee's scoped authority and logging the revocation.",
+      "description": "Revokes an active symbiotic delegation, halting delegated authority.",
       "displayName": "Revoke Symbiotic Delegation",
       "operations": [
         {
@@ -661,6 +778,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -670,21 +796,21 @@
           "required": true,
           "typeClasses": []
         },
-        "delegateeId": {
+        "delegateeOrganismId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DelegateeId",
+          "displayName": "DelegateeOrganismId",
           "required": true,
           "typeClasses": []
         },
-        "delegatorId": {
+        "delegatorOrganismId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DelegatorId",
+          "displayName": "DelegatorOrganismId",
           "required": true,
           "typeClasses": []
         },
@@ -774,25 +900,43 @@
           },
           "description": "",
           "displayName": "GrantedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "scopeKeyword": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ScopeKeyword",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "revoked": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Revoked",
+          "required": false,
+          "typeClasses": []
+        },
+        "scopeDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ScopeDigest",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -819,8 +963,8 @@
     },
     "seal-datom-entry": {
       "apiName": "seal-datom-entry",
-      "description": "Marks a kotoba Datom log entry as sealed and immutable, preventing further mutation and enabling content-address verification.",
-      "displayName": "Seal Datom Log Entry",
+      "description": "Seals a datom log entry into the append-only kotoba Datom log, making it immutable and content-addressed.",
+      "displayName": "Seal Datom Entry",
       "operations": [
         {
           "objectTypeApiName": "DatomLogEntry",
@@ -828,21 +972,21 @@
         }
       ],
       "parameters": {
-        "appendedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "AppendedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "contentAddress": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContentAddress",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "contentDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContentDigest",
           "required": true,
           "typeClasses": []
         },
@@ -852,6 +996,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "datomType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DatomType",
           "required": true,
           "typeClasses": []
         },
@@ -935,30 +1088,48 @@
             }
           }
         },
-        "isSealed": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "payloadSizeBytes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PayloadSizeBytes",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sealed": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsSealed",
+          "displayName": "Sealed",
           "required": false,
           "typeClasses": []
         },
-        "payloadDigest": {
+        "sealedAt": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "PayloadDigest",
-          "required": true,
-          "typeClasses": []
-        },
-        "schemaKeyword": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SchemaKeyword",
+          "displayName": "SealedAt",
           "required": true,
           "typeClasses": []
         },
@@ -987,117 +1158,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-ibuki under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ColonyHealthSignal": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1106,21 +1269,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "healthSignal",
+          "apiName": "heartbeatCheckpoints",
           "cardinality": "ONE",
-          "displayName": "healthSignal",
+          "displayName": "heartbeatCheckpoints",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KaizenOutcome.kaizen-feedback-outcome.ColonyHealthSignal",
-          "objectTypeApiName": "KaizenOutcome",
+          "linkTypeRid": "ri.HeartbeatCheckpoint.heartbeat-for-colony.ColonyHealthSignal",
+          "objectTypeApiName": "HeartbeatCheckpoint",
           "status": "ACTIVE"
         },
         {
-          "apiName": "healthSignalRef4",
-          "cardinality": "ONE",
-          "displayName": "healthSignalRef4",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SymbioticDelegation.delegation-health-check.ColonyHealthSignal",
-          "objectTypeApiName": "SymbioticDelegation",
+          "apiName": "memberEnvelopes",
+          "cardinality": "MANY",
+          "displayName": "memberEnvelopes",
+          "linkTypeRid": "ri.ColonyHealthSignal.health-signal-triggers-envelope.MemberEnvelope",
+          "objectTypeApiName": "MemberEnvelope",
           "status": "ACTIVE"
         }
       ],
@@ -1128,7 +1290,7 @@
         "aliases": [],
         "apiName": "ColonyHealthSignal",
         "datasources": [],
-        "description": "A health signal emitted by the colony monitoring subsystem, reflecting the vital signs of the Ibuki substrate organ within the broader organism.",
+        "description": "An aggregated health signal for the colony, derived from heartbeat, metabolism, and perception methods.",
         "displayName": "Colony Health Signal",
         "icon": {
           "color": "#2D72D2",
@@ -1138,6 +1300,42 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "assessedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "AssessedAt",
+            "rid": "ri.ColonyHealthSignal.assessedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ColonyHealthSignal.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "colonyId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ColonyId",
+            "rid": "ri.ColonyHealthSignal.colonyId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1174,6 +1372,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "escalationRequired": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EscalationRequired",
+            "rid": "ri.ColonyHealthSignal.escalationRequired",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1198,48 +1408,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRecoverable": {
+          "healthScore": {
             "dataType": {
-              "type": "boolean"
+              "type": "double"
             },
-            "displayName": "IsRecoverable",
-            "rid": "ri.ColonyHealthSignal.isRecoverable",
+            "displayName": "HealthScore",
+            "rid": "ri.ColonyHealthSignal.healthScore",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "measuredAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "MeasuredAt",
-            "rid": "ri.ColonyHealthSignal.measuredAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "severity": {
+          "memberCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "Severity",
-            "rid": "ri.ColonyHealthSignal.severity",
+            "displayName": "MemberCount",
+            "rid": "ri.ColonyHealthSignal.memberCount",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signalType": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SignalType",
-            "rid": "ri.ColonyHealthSignal.signalType",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ColonyHealthSignal.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ColonyHealthSignal.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1280,7 +1490,7 @@
     "DatomLogEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1289,21 +1499,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "checkpoint",
+          "apiName": "kaizenOutcomes",
           "cardinality": "ONE",
-          "displayName": "checkpoint",
+          "displayName": "kaizenOutcomes",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.HeartbeatCheckpoint.heartbeat-checkpoint-datom.DatomLogEntry",
-          "objectTypeApiName": "HeartbeatCheckpoint",
+          "linkTypeRid": "ri.KaizenOutcome.kaizen-outcome-from-datom.DatomLogEntry",
+          "objectTypeApiName": "KaizenOutcome",
           "status": "ACTIVE"
         },
         {
-          "apiName": "envelope",
-          "cardinality": "ONE",
-          "displayName": "envelope",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MemberEnvelope.envelope-datom-record.DatomLogEntry",
-          "objectTypeApiName": "MemberEnvelope",
+          "apiName": "symbioticDelegations",
+          "cardinality": "MANY",
+          "displayName": "symbioticDelegations",
+          "linkTypeRid": "ri.DatomLogEntry.datom-sealed-by-delegation.SymbioticDelegation",
+          "objectTypeApiName": "SymbioticDelegation",
           "status": "ACTIVE"
         }
       ],
@@ -1311,8 +1520,8 @@
         "aliases": [],
         "apiName": "DatomLogEntry",
         "datasources": [],
-        "description": "An append-only, content-addressed entry in the kotoba Datom log (ADR-2605312345) that serves as the canonical durable state substrate.",
-        "displayName": "Kotoba Datom Log Entry",
+        "description": "An append-only, content-addressed entry in the kotoba Datom log (ADR-2605312345).",
+        "displayName": "Datom Log Entry",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1321,24 +1530,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "appendedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "AppendedAt",
-            "rid": "ri.DatomLogEntry.appendedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DatomLogEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "contentAddress": {
+          "contentDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ContentAddress",
-            "rid": "ri.DatomLogEntry.contentAddress",
+            "displayName": "ContentDigest",
+            "rid": "ri.DatomLogEntry.contentDigest",
             "status": {
               "type": "active"
             },
@@ -1351,6 +1560,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.DatomLogEntry.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "datomType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DatomType",
+            "rid": "ri.DatomLogEntry.datomType",
             "status": {
               "type": "active"
             },
@@ -1405,36 +1626,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSealed": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DatomLogEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "payloadSizeBytes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "PayloadSizeBytes",
+            "rid": "ri.DatomLogEntry.payloadSizeBytes",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DatomLogEntry.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sealed": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsSealed",
-            "rid": "ri.DatomLogEntry.isSealed",
+            "displayName": "Sealed",
+            "rid": "ri.DatomLogEntry.sealed",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "payloadDigest": {
+          "sealedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "PayloadDigest",
-            "rid": "ri.DatomLogEntry.payloadDigest",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "schemaKeyword": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SchemaKeyword",
-            "rid": "ri.DatomLogEntry.schemaKeyword",
+            "displayName": "SealedAt",
+            "rid": "ri.DatomLogEntry.sealedAt",
             "status": {
               "type": "active"
             },
@@ -1475,7 +1720,7 @@
     "HeartbeatCheckpoint": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1484,19 +1729,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "checkpointDatoms",
+          "apiName": "colonyHealthSignals",
           "cardinality": "MANY",
-          "displayName": "checkpointDatoms",
-          "linkTypeRid": "ri.HeartbeatCheckpoint.heartbeat-checkpoint-datom.DatomLogEntry",
-          "objectTypeApiName": "DatomLogEntry",
+          "displayName": "colonyHealthSignals",
+          "linkTypeRid": "ri.HeartbeatCheckpoint.heartbeat-for-colony.ColonyHealthSignal",
+          "objectTypeApiName": "ColonyHealthSignal",
           "status": "ACTIVE"
         },
         {
-          "apiName": "checkpointDelegations",
-          "cardinality": "MANY",
-          "displayName": "checkpointDelegations",
-          "linkTypeRid": "ri.HeartbeatCheckpoint.checkpoint-delegation-trigger.SymbioticDelegation",
-          "objectTypeApiName": "SymbioticDelegation",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ibuki-organism-autonomy-to-repository-anchor.HeartbeatCheckpoint",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ibuki-organism-autonomy-to-canonical-parent.HeartbeatCheckpoint",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1504,7 +1759,7 @@
         "aliases": [],
         "apiName": "HeartbeatCheckpoint",
         "datasources": [],
-        "description": "A durable checkpoint datom in the kotoba append-only log that records the state of a heartbeat cycle for the Ibuki substrate organ.",
+        "description": "A durable heartbeat emission recording the organism's liveness state at a point in time.",
         "displayName": "Heartbeat Checkpoint",
         "icon": {
           "color": "#2D72D2",
@@ -1514,24 +1769,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "cadenceIntervalMs": {
+          "beatSequence": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "CadenceIntervalMs",
-            "rid": "ri.HeartbeatCheckpoint.cadenceIntervalMs",
+            "displayName": "BeatSequence",
+            "rid": "ri.HeartbeatCheckpoint.beatSequence",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "consecutiveFailures": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ConsecutiveFailures",
-            "rid": "ri.HeartbeatCheckpoint.consecutiveFailures",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HeartbeatCheckpoint.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1556,6 +1811,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.HeartbeatCheckpoint.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "emittedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EmittedAt",
+            "rid": "ri.HeartbeatCheckpoint.emittedAt",
             "status": {
               "type": "active"
             },
@@ -1598,24 +1865,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isHealthy": {
+          "healthy": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsHealthy",
-            "rid": "ri.HeartbeatCheckpoint.isHealthy",
+            "displayName": "Healthy",
+            "rid": "ri.HeartbeatCheckpoint.healthy",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastBeatTimestamp": {
+          "latencyMs": {
             "dataType": {
-              "type": "timestamp"
+              "type": "double"
             },
-            "displayName": "LastBeatTimestamp",
-            "rid": "ri.HeartbeatCheckpoint.lastBeatTimestamp",
+            "displayName": "LatencyMs",
+            "rid": "ri.HeartbeatCheckpoint.latencyMs",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HeartbeatCheckpoint.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "organismId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OrganismId",
+            "rid": "ri.HeartbeatCheckpoint.organismId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HeartbeatCheckpoint.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1656,7 +1959,7 @@
     "KaizenOutcome": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1665,11 +1968,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "feedbackOutcomes",
+          "apiName": "datomLogEntries",
           "cardinality": "MANY",
-          "displayName": "feedbackOutcomes",
-          "linkTypeRid": "ri.KaizenOutcome.kaizen-feedback-outcome.ColonyHealthSignal",
-          "objectTypeApiName": "ColonyHealthSignal",
+          "displayName": "datomLogEntries",
+          "linkTypeRid": "ri.KaizenOutcome.kaizen-outcome-from-datom.DatomLogEntry",
+          "objectTypeApiName": "DatomLogEntry",
           "status": "ACTIVE"
         }
       ],
@@ -1677,8 +1980,8 @@
         "aliases": [],
         "apiName": "KaizenOutcome",
         "datasources": [],
-        "description": "A record of a Kaizen feedback outcome captured from the organism's improvement loop, closing the feedback gap in the autonomy substrate.",
-        "displayName": "Kaizen Outcome Record",
+        "description": "A recorded improvement outcome from the kaizen feedback loop, closing the organism's learning cycle.",
+        "displayName": "Kaizen Outcome",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1687,12 +1990,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KaizenOutcome.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.KaizenOutcome.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deltaScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "DeltaScore",
+            "rid": "ri.KaizenOutcome.deltaScore",
             "status": {
               "type": "active"
             },
@@ -1735,12 +2062,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "feedbackSource": {
+          "feedbackLoopId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "FeedbackSource",
-            "rid": "ri.KaizenOutcome.feedbackSource",
+            "displayName": "FeedbackLoopId",
+            "rid": "ri.KaizenOutcome.feedbackLoopId",
             "status": {
               "type": "active"
             },
@@ -1759,36 +2086,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "improvementDelta": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "ImprovementDelta",
-            "rid": "ri.KaizenOutcome.improvementDelta",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KaizenOutcome.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActionable": {
+          "outcomeCategory": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsActionable",
-            "rid": "ri.KaizenOutcome.isActionable",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "outcomeScore": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "OutcomeScore",
-            "rid": "ri.KaizenOutcome.outcomeScore",
+            "displayName": "OutcomeCategory",
+            "rid": "ri.KaizenOutcome.outcomeCategory",
             "status": {
               "type": "active"
             },
@@ -1801,6 +2116,18 @@
             },
             "displayName": "RecordedAt",
             "rid": "ri.KaizenOutcome.recordedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KaizenOutcome.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1830,6 +2157,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "verified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Verified",
+            "rid": "ri.KaizenOutcome.verified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.KaizenOutcome",
@@ -1841,7 +2180,7 @@
     "MemberEnvelope": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1850,11 +2189,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "envelopeDatoms",
-          "cardinality": "MANY",
-          "displayName": "envelopeDatoms",
-          "linkTypeRid": "ri.MemberEnvelope.envelope-datom-record.DatomLogEntry",
-          "objectTypeApiName": "DatomLogEntry",
+          "apiName": "symbioticDelegations",
+          "cardinality": "ONE",
+          "displayName": "symbioticDelegations",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SymbioticDelegation.delegation-enables-envelope.MemberEnvelope",
+          "objectTypeApiName": "SymbioticDelegation",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "colonyHealthSignals",
+          "cardinality": "ONE",
+          "displayName": "colonyHealthSignals",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ColonyHealthSignal.health-signal-triggers-envelope.MemberEnvelope",
+          "objectTypeApiName": "ColonyHealthSignal",
           "status": "ACTIVE"
         }
       ],
@@ -1862,8 +2211,8 @@
         "aliases": [],
         "apiName": "MemberEnvelope",
         "datasources": [],
-        "description": "An outward-bound communication envelope prepared by Ibuki that carries a member signature and charter-compliance gate.",
-        "displayName": "Member-Signed Envelope",
+        "description": "A member-signed outward envelope prepared by Ibuki for governed egress.",
+        "displayName": "Member Envelope",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1872,12 +2221,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "charterVersion": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CharterVersion",
-            "rid": "ri.MemberEnvelope.charterVersion",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MemberEnvelope.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1890,6 +2239,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.MemberEnvelope.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "dispatched": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Dispatched",
+            "rid": "ri.MemberEnvelope.dispatched",
             "status": {
               "type": "active"
             },
@@ -1944,24 +2305,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDispatched": {
+          "memberSignature": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsDispatched",
-            "rid": "ri.MemberEnvelope.isDispatched",
+            "displayName": "MemberSignature",
+            "rid": "ri.MemberEnvelope.memberSignature",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "memberId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MemberId",
-            "rid": "ri.MemberEnvelope.memberId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MemberEnvelope.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "payloadDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PayloadDigest",
+            "rid": "ri.MemberEnvelope.payloadDigest",
             "status": {
               "type": "active"
             },
@@ -1980,12 +2353,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signatureHash": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SignatureHash",
-            "rid": "ri.MemberEnvelope.signatureHash",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MemberEnvelope.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2026,7 +2399,7 @@
     "SymbioticDelegation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2035,20 +2408,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "delegationSignals",
+          "apiName": "memberEnvelopes",
           "cardinality": "MANY",
-          "displayName": "delegationSignals",
-          "linkTypeRid": "ri.SymbioticDelegation.delegation-health-check.ColonyHealthSignal",
-          "objectTypeApiName": "ColonyHealthSignal",
+          "displayName": "memberEnvelopes",
+          "linkTypeRid": "ri.SymbioticDelegation.delegation-enables-envelope.MemberEnvelope",
+          "objectTypeApiName": "MemberEnvelope",
           "status": "ACTIVE"
         },
         {
-          "apiName": "checkpoint",
+          "apiName": "datomLogEntries",
           "cardinality": "ONE",
-          "displayName": "checkpoint",
+          "displayName": "datomLogEntries",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.HeartbeatCheckpoint.checkpoint-delegation-trigger.SymbioticDelegation",
-          "objectTypeApiName": "HeartbeatCheckpoint",
+          "linkTypeRid": "ri.DatomLogEntry.datom-sealed-by-delegation.SymbioticDelegation",
+          "objectTypeApiName": "DatomLogEntry",
           "status": "ACTIVE"
         }
       ],
@@ -2056,8 +2429,8 @@
         "aliases": [],
         "apiName": "SymbioticDelegation",
         "datasources": [],
-        "description": "A record of a delegation from one organism member to another, governed by charter rules and tracked through the symbiosis subsystem.",
-        "displayName": "Symbiotic Delegation Record",
+        "description": "A governed delegation of authority between organisms, member-signed and charter-gated.",
+        "displayName": "Symbiotic Delegation",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -2066,6 +2439,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SymbioticDelegation.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2078,24 +2463,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "delegateeId": {
+          "delegateeOrganismId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DelegateeId",
-            "rid": "ri.SymbioticDelegation.delegateeId",
+            "displayName": "DelegateeOrganismId",
+            "rid": "ri.SymbioticDelegation.delegateeOrganismId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "delegatorId": {
+          "delegatorOrganismId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DelegatorId",
-            "rid": "ri.SymbioticDelegation.delegatorId",
+            "displayName": "DelegatorOrganismId",
+            "rid": "ri.SymbioticDelegation.delegatorOrganismId",
             "status": {
               "type": "active"
             },
@@ -2162,24 +2547,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsActive",
-            "rid": "ri.SymbioticDelegation.isActive",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SymbioticDelegation.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "scopeKeyword": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ScopeKeyword",
-            "rid": "ri.SymbioticDelegation.scopeKeyword",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SymbioticDelegation.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "revoked": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Revoked",
+            "rid": "ri.SymbioticDelegation.revoked",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "scopeDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ScopeDigest",
+            "rid": "ri.SymbioticDelegation.scopeDigest",
             "status": {
               "type": "active"
             },
@@ -2216,54 +2625,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ibukiOrganismAutonomyGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "ibukiOrganismAutonomyGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ibuki-organism-autonomy-to-repository-anchor.HeartbeatCheckpoint",
+          "objectTypeApiName": "HeartbeatCheckpoint",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ibukiOrganismAutonomyDomainItems",
+          "cardinality": "MANY",
+          "displayName": "ibukiOrganismAutonomyDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ibuki-organism-autonomy-to-canonical-parent.HeartbeatCheckpoint",
+          "objectTypeApiName": "HeartbeatCheckpoint",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiIbuki",
-    "description": "Ontology for the Ibuki bounded-autonomy substrate organ of the Tamaki-centered artificial organism, governing heartbeat, durable state, member-signed envelopes, and Kaizen feedback loops.",
+    "description": "Governed ontology for the Ibuki bounded-autonomy substrate organ, covering heartbeat, datom log, kaizen feedback, symbiotic delegation, and colony health within the Tamaki-centered artificial organism",
     "displayName": "Ibuki Organism Autonomy Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-ibuki-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DatomLogEntry } from './DatomLogEntry.js';
+import type { SymbioticDelegation } from './SymbioticDelegation.js';
+import type { ColonyHealthSignal } from './ColonyHealthSignal.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +18,45 @@ import type {
 
 export namespace MemberEnvelope {
   export type PropertyKeys =
-    | 'charterVersion'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'dispatched'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDispatched'
-    | 'memberId'
+    | 'memberSignature'
+    | 'ontologyVerificationState'
+    | 'payloadDigest'
     | 'preparedAt'
-    | 'signatureHash'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly envelopeDatoms: DatomLogEntry.ObjectSet;
+    readonly colonyHealthSignals: $SingleLinkAccessor<ColonyHealthSignal>;
+    readonly symbioticDelegations: $SingleLinkAccessor<SymbioticDelegation>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CharterVersion'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly charterVersion: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Dispatched'
+     */
+    readonly dispatched: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -74,15 +84,21 @@ export namespace MemberEnvelope {
     /**
      *   property status: active
      *
-     *   display name: 'IsDispatched'
+     *   display name: 'MemberSignature'
      */
-    readonly isDispatched: $PropType['boolean'] | undefined;
+    readonly memberSignature: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MemberId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly memberId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PayloadDigest'
+     */
+    readonly payloadDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +108,9 @@ export namespace MemberEnvelope {
     /**
      *   property status: active
      *
-     *   display name: 'SignatureHash'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly signatureHash: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +153,8 @@ export interface MemberEnvelope extends $ObjectTypeDefinition {
     strictProps: MemberEnvelope.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MemberEnvelope';
-    description: 'An outward-bound communication envelope prepared by Ibuki that carries a member signature and charter-compliance gate.';
-    displayName: 'Member-Signed Envelope';
+    description: 'A member-signed outward envelope prepared by Ibuki for governed egress.';
+    displayName: 'Member Envelope';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +162,14 @@ export interface MemberEnvelope extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      envelopeDatoms: $ObjectMetadata.Link<DatomLogEntry, true>;
+      colonyHealthSignals: $ObjectMetadata.Link<ColonyHealthSignal, false>;
+      symbioticDelegations: $ObjectMetadata.Link<SymbioticDelegation, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +178,21 @@ export interface MemberEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CharterVersion'
+       *   display name: 'CanonicalTargetId'
        */
-      charterVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Dispatched'
+       */
+      dispatched: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,15 +220,21 @@ export interface MemberEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDispatched'
+       *   display name: 'MemberSignature'
        */
-      isDispatched: $PropertyDef<'boolean', 'nullable', 'single'>;
+      memberSignature: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MemberId'
+       *   display name: 'OntologyVerificationState'
        */
-      memberId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PayloadDigest'
+       */
+      payloadDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +244,9 @@ export interface MemberEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SignatureHash'
+       *   display name: 'RepositoryAnchorId'
        */
-      signatureHash: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

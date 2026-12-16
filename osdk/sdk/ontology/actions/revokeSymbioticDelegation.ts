@@ -11,20 +11,26 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokeSymbioticDelegation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    delegateeId: {
-      displayName: 'DelegateeId';
+    delegateeOrganismId: {
+      displayName: 'DelegateeOrganismId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    delegatorId: {
-      displayName: 'DelegatorId';
+    delegatorOrganismId: {
+      displayName: 'DelegatorOrganismId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -56,19 +62,31 @@ export namespace revokeSymbioticDelegation {
     grantedAt: {
       displayName: 'GrantedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    isActive: {
-      displayName: 'IsActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revoked: {
+      displayName: 'Revoked';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    scopeKeyword: {
-      displayName: 'ScopeKeyword';
+    scopeDigest: {
+      displayName: 'ScopeDigest';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,14 +104,16 @@ export namespace revokeSymbioticDelegation {
   };
 
   /**
-   * Deactivates an active symbiotic delegation, revoking the delegatee's scoped authority and logging the revocation.
+   * Revokes an active symbiotic delegation, halting delegated authority.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly delegateeId: ActionParam.PrimitiveType<'string'>;
+    readonly delegateeOrganismId: ActionParam.PrimitiveType<'string'>;
 
-    readonly delegatorId: ActionParam.PrimitiveType<'string'>;
+    readonly delegatorOrganismId: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +123,15 @@ export namespace revokeSymbioticDelegation {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly grantedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly grantedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly scopeKeyword: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly revoked?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly scopeDigest?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace revokeSymbioticDelegation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Deactivates an active symbiotic delegation, revoking the delegatee's scoped authority and logging the revocation.
+     * Revokes an active symbiotic delegation, halting delegated authority.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokeSymbioticDelegation.Params,
@@ -132,29 +156,32 @@ export namespace revokeSymbioticDelegation {
 }
 
 /**
- * Deactivates an active symbiotic delegation, revoking the delegatee's scoped authority and logging the revocation.
+ * Revokes an active symbiotic delegation, halting delegated authority.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} delegateeId
- * @param {ActionParam.PrimitiveType<"string">} delegatorId
+ * @param {ActionParam.PrimitiveType<"string">} delegateeOrganismId
+ * @param {ActionParam.PrimitiveType<"string">} delegatorOrganismId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [grantedAt]
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} scopeKeyword
+ * @param {ActionParam.PrimitiveType<"timestamp">} grantedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [revoked]
+ * @param {ActionParam.PrimitiveType<"string">} [scopeDigest]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface revokeSymbioticDelegation extends ActionDefinition<revokeSymbioticDelegation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokeSymbioticDelegation';
-    description: "Deactivates an active symbiotic delegation, revoking the delegatee's scoped authority and logging the revocation.";
+    description: 'Revokes an active symbiotic delegation, halting delegated authority.';
     displayName: 'Revoke Symbiotic Delegation';
     modifiedEntities: {
       SymbioticDelegation: {

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ColonyHealthSignal } from './ColonyHealthSignal.js';
+import type { DatomLogEntry } from './DatomLogEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,45 @@ import type {
 
 export namespace KaizenOutcome {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deltaScore'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'feedbackSource'
+    | 'feedbackLoopId'
     | 'governanceStatus'
-    | 'improvementDelta'
-    | 'isActionable'
-    | 'outcomeScore'
+    | 'ontologyVerificationState'
+    | 'outcomeCategory'
     | 'recordedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verified';
 
   export interface Links {
-    readonly feedbackOutcomes: ColonyHealthSignal.ObjectSet;
+    readonly datomLogEntries: DatomLogEntry.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeltaScore'
+     */
+    readonly deltaScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -62,9 +77,9 @@ export namespace KaizenOutcome {
     /**
      *   property status: active
      *
-     *   display name: 'FeedbackSource'
+     *   display name: 'FeedbackLoopId'
      */
-    readonly feedbackSource: $PropType['string'] | undefined;
+    readonly feedbackLoopId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +89,27 @@ export namespace KaizenOutcome {
     /**
      *   property status: active
      *
-     *   display name: 'ImprovementDelta'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly improvementDelta: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActionable'
+     *   display name: 'OutcomeCategory'
      */
-    readonly isActionable: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'OutcomeScore'
-     */
-    readonly outcomeScore: $PropType['double'] | undefined;
+    readonly outcomeCategory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RecordedAt'
      */
     readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +122,12 @@ export namespace KaizenOutcome {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Verified'
+     */
+    readonly verified: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,8 +158,8 @@ export interface KaizenOutcome extends $ObjectTypeDefinition {
     strictProps: KaizenOutcome.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KaizenOutcome';
-    description: "A record of a Kaizen feedback outcome captured from the organism's improvement loop, closing the feedback gap in the autonomy substrate.";
-    displayName: 'Kaizen Outcome Record';
+    description: "A recorded improvement outcome from the kaizen feedback loop, closing the organism's learning cycle.";
+    displayName: 'Kaizen Outcome';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +167,13 @@ export interface KaizenOutcome extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      feedbackOutcomes: $ObjectMetadata.Link<ColonyHealthSignal, true>;
+      datomLogEntries: $ObjectMetadata.Link<DatomLogEntry, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,21 @@ export interface KaizenOutcome extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeltaScore'
+       */
+      deltaScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,9 +218,9 @@ export interface KaizenOutcome extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FeedbackSource'
+       *   display name: 'FeedbackLoopId'
        */
-      feedbackSource: $PropertyDef<'string', 'nullable', 'single'>;
+      feedbackLoopId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +230,27 @@ export interface KaizenOutcome extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ImprovementDelta'
+       *   display name: 'OntologyVerificationState'
        */
-      improvementDelta: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActionable'
+       *   display name: 'OutcomeCategory'
        */
-      isActionable: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'OutcomeScore'
-       */
-      outcomeScore: $PropertyDef<'double', 'nullable', 'single'>;
+      outcomeCategory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RecordedAt'
        */
       recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +263,12 @@ export interface KaizenOutcome extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Verified'
+       */
+      verified: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.KaizenOutcome';
     status: 'ACTIVE';

@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordKaizenOutcome {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    deltaScore: {
+      displayName: 'DeltaScore';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -35,10 +47,10 @@ export namespace recordKaizenOutcome {
       nullable: false;
       type: 'string';
     };
-    feedbackSource: {
-      displayName: 'FeedbackSource';
+    feedbackLoopId: {
+      displayName: 'FeedbackLoopId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     governanceStatus: {
@@ -47,29 +59,29 @@ export namespace recordKaizenOutcome {
       nullable: false;
       type: 'string';
     };
-    improvementDelta: {
-      displayName: 'ImprovementDelta';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    isActionable: {
-      displayName: 'IsActionable';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    outcomeScore: {
-      displayName: 'OutcomeScore';
+    outcomeCategory: {
+      displayName: 'OutcomeCategory';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'string';
     };
     recordedAt: {
       displayName: 'RecordedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,13 +95,23 @@ export namespace recordKaizenOutcome {
       nullable: false;
       type: 'string';
     };
+    verified: {
+      displayName: 'Verified';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
   };
 
   /**
-   * Appends a new Kaizen feedback outcome to the improvement loop, computing the delta and determining actionability.
+   * Records a verified improvement outcome from the kaizen feedback loop.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly deltaScore: ActionParam.PrimitiveType<'double'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,27 +119,29 @@ export namespace recordKaizenOutcome {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly feedbackSource: ActionParam.PrimitiveType<'string'>;
+    readonly feedbackLoopId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly improvementDelta: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly isActionable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly outcomeCategory: ActionParam.PrimitiveType<'string'>;
 
-    readonly outcomeScore: ActionParam.PrimitiveType<'double'>;
+    readonly recordedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly recordedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verified?: ActionParam.PrimitiveType<'boolean'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Appends a new Kaizen feedback outcome to the improvement loop, computing the delta and determining actionability.
+     * Records a verified improvement outcome from the kaizen feedback loop.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordKaizenOutcome.Params,
@@ -132,29 +156,32 @@ export namespace recordKaizenOutcome {
 }
 
 /**
- * Appends a new Kaizen feedback outcome to the improvement loop, computing the delta and determining actionability.
+ * Records a verified improvement outcome from the kaizen feedback loop.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"double">} deltaScore
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} feedbackSource
+ * @param {ActionParam.PrimitiveType<"string">} [feedbackLoopId]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} improvementDelta
- * @param {ActionParam.PrimitiveType<"boolean">} [isActionable]
- * @param {ActionParam.PrimitiveType<"double">} outcomeScore
- * @param {ActionParam.PrimitiveType<"timestamp">} [recordedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} outcomeCategory
+ * @param {ActionParam.PrimitiveType<"timestamp">} recordedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"boolean">} [verified]
  */
 export interface recordKaizenOutcome extends ActionDefinition<recordKaizenOutcome.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordKaizenOutcome';
-    description: 'Appends a new Kaizen feedback outcome to the improvement loop, computing the delta and determining actionability.';
+    description: 'Records a verified improvement outcome from the kaizen feedback loop.';
     displayName: 'Record Kaizen Outcome';
     modifiedEntities: {
       KaizenOutcome: {
